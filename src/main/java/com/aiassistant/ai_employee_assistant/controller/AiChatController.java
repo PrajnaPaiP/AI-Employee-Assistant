@@ -5,9 +5,10 @@ import com.aiassistant.ai_employee_assistant.dto.ChatResponse;
 import com.aiassistant.ai_employee_assistant.service.AiChatService;
 
 import org.springframework.web.bind.annotation.*;
-
+import com.aiassistant.ai_employee_assistant.entity.ChatMessage;
 import jakarta.validation.Valid;
-
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 @RestController
 @RequestMapping("/api/ai")
 public class AiChatController {
@@ -27,5 +28,19 @@ public class AiChatController {
                 request.getMessage(),
                 response
         );
+    }
+    @GetMapping("/history")
+    public java.util.List<ChatMessage> getChatHistory() {
+        return aiChatService.getChatHistory();
+    }
+    @DeleteMapping("/history/{id}")
+    public String deleteChat(@PathVariable Long id) {
+        aiChatService.deleteChat(id);
+        return "Chat deleted successfully.";
+    }
+    @DeleteMapping("/history")
+    public String clearChatHistory() {
+        aiChatService.clearChatHistory();
+        return "All chat history deleted successfully.";
     }
 }
