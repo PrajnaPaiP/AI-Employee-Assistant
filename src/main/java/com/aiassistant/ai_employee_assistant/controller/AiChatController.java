@@ -6,6 +6,8 @@ import com.aiassistant.ai_employee_assistant.service.AiChatService;
 
 import org.springframework.web.bind.annotation.*;
 
+import jakarta.validation.Valid;
+
 @RestController
 @RequestMapping("/api/ai")
 public class AiChatController {
@@ -17,7 +19,7 @@ public class AiChatController {
     }
 
     @PostMapping("/chat")
-    public ChatResponse chat(@RequestBody ChatRequest request) {
+    public ChatResponse chat(@Valid @RequestBody ChatRequest request) {
 
         String response = aiChatService.generateResponse(request.getMessage());
 
