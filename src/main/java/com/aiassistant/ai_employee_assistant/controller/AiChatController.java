@@ -9,7 +9,9 @@ import com.aiassistant.ai_employee_assistant.entity.ChatMessage;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.CrossOrigin;
 @RestController
+@CrossOrigin(origins = "http://localhost:5173")
 @RequestMapping("/api/ai")
 public class AiChatController {
 
