@@ -1,6 +1,7 @@
 package com.aiassistant.ai_employee_assistant.controller;
 
 import com.aiassistant.ai_employee_assistant.dto.ChatRequest;
+import com.aiassistant.ai_employee_assistant.dto.ChatResponse;
 import com.aiassistant.ai_employee_assistant.service.AiChatService;
 
 import org.springframework.web.bind.annotation.*;
@@ -16,8 +17,13 @@ public class AiChatController {
     }
 
     @PostMapping("/chat")
-    public String chat(@RequestBody ChatRequest request) {
+    public ChatResponse chat(@RequestBody ChatRequest request) {
 
-        return aiChatService.generateResponse(request.getMessage());
+        String response = aiChatService.generateResponse(request.getMessage());
+
+        return new ChatResponse(
+                request.getMessage(),
+                response
+        );
     }
 }
