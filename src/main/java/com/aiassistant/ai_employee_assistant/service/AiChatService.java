@@ -4,7 +4,8 @@ import com.aiassistant.ai_employee_assistant.entity.ChatMessage;
 import com.aiassistant.ai_employee_assistant.repository.ChatMessageRepository;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.stereotype.Service;
-
+import org.springframework.transaction.annotation.Transactional;
+import java.util.List;
 @Service
 public class AiChatService {
     private final ChatMessageRepository chatMessageRepository;
@@ -17,7 +18,7 @@ public class AiChatService {
         this.chatMessageRepository = chatMessageRepository;
         this.chatClient = chatClientBuilder.build();
     }
-    public String generateResponse(String message) {
+    public String generateResponse(String message, String conversationId) {
 
         if (message == null || message.isBlank()) {
             return "Please enter a message.";
@@ -36,6 +37,7 @@ public class AiChatService {
                             .content();
 
                     ChatMessage chatMessage = new ChatMessage();
+                    chatMessage.setConversationId(conversationId);
                     chatMessage.setUserMessage(message);
                     chatMessage.setAssistantResponse(response);
 
@@ -43,14 +45,21 @@ public class AiChatService {
 
                     return response;
                 }
-    public java.util.List<ChatMessage> getChatHistory() {
-        return chatMessageRepository.findAll(
-                org.springframework.data.domain.Sort.by(
-                        org.springframework.data.domain.Sort.Direction.DESC,
-                        "createdAt"
-                )
-        );
+    public List<ChatMessage> getChatHistory() {
+        return chatMessageRepository.findByOrderByCreatedAtDesc();
     }
+
+    public List<ChatMessage> getConversationMessages(
+            String conversationId) {
+
+        return chatMessageRepository
+                .findByConversationIdOrderByCreatedAtAsc(conversationId);
+    }
+    @Transactional
+    public void deleteConversation(String conversationId) {
+        chatMessageRepository.deleteByConversationId(conversationId);
+    }
+
     public void deleteChat(Long id) {
         chatMessageRepository.deleteById(id);
     }

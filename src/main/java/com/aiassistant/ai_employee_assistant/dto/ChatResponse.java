@@ -4,10 +4,12 @@ public class ChatResponse {
 
     private String message;
     private String response;
+    private String conversationId;
 
-    public ChatResponse(String message, String response) {
+    public ChatResponse(String message, String response, String conversationId) {
         this.message = message;
         this.response = response;
+        this.conversationId = conversationId;
     }
 
     public String getMessage() {
@@ -16,5 +18,8 @@ public class ChatResponse {
 
     public String getResponse() {
         return response;
+    }
+    public String getConversationId() {
+        return conversationId;
     }
 }

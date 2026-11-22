@@ -12,6 +12,9 @@ public class ChatMessage {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(length = 36)
+    private String conversationId;
+
     @Column(columnDefinition = "TEXT")
     private String userMessage;
 
@@ -30,6 +33,14 @@ public class ChatMessage {
 
     public Long getId() {
         return id;
+    }
+
+    public String getConversationId() {
+        return conversationId;
+    }
+
+    public void setConversationId(String conversationId) {
+        this.conversationId = conversationId;
     }
 
     public String getUserMessage() {
