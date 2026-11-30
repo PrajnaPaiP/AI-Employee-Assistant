@@ -1,26 +1,29 @@
 # AI Employee Assistant
 
-An AI-powered employee assistant built with React, TypeScript, Spring Boot, MySQL, and Ollama. The application allows users to interact with an AI assistant, receive work-related responses, and manage their chat history.
+An AI-powered employee assistant built using React, TypeScript, Spring Boot, MySQL, and Ollama. The application allows users to interact with an AI assistant, receive work-related responses, and manage their conversation history.
 
 ## Features
 
-- AI-powered conversations using the Ollama LLM.
+- AI-powered conversations using Ollama LLM.
 - Employee-related questions and assistance.
 - Project update summaries and professional email drafting.
-- Chat history saved in MySQL.
+- Persistent chat history stored in MySQL.
 - Retrieve previous conversations.
+- Create and manage separate conversations.
 - Delete individual conversations.
 - Clear all chat history.
 - Input validation and exception handling.
 - Frontend loading indicators and error messages.
-- Backend reconnection and error recovery.
+- Backend connection error handling.
+- Responsive chat interface with a collapsible sidebar.
+- Light-themed user interface with a profile section.
 
 ## Technology Stack
 
 | Layer | Technologies |
 |---|---|
 | Frontend | React, TypeScript, Vite, Material UI |
-| Backend | Java, Spring Boot |
+| Backend | Java 25, Spring Boot |
 | AI Integration | Spring AI, Ollama |
 | AI Model | Llama 3.2 (3B) |
 | Database | MySQL |
@@ -28,30 +31,33 @@ An AI-powered employee assistant built with React, TypeScript, Spring Boot, MySQ
 | Build Tool | Gradle |
 | API Communication | REST APIs |
 
-## Architecture
+## Application Architecture
 
 ```text
-React Frontend
-      |
-      | REST API Requests
-      v
+React Frontend (Vite)
+        |
+        | REST API Requests
+        v
 Spring Boot Backend
-      |
-      +------ Chat Service
-      |           |
-      |           v
-      |       Ollama LLM
-      |           |
-      |           v
-      |       AI Response
-      |
-      +------ Chat Repository
-                  |
-                  v
-                MySQL
+        |
+        +------ Chat Service
+        |           |
+        |           v
+        |       Spring AI
+        |           |
+        |           v
+        |       Ollama LLM
+        |           |
+        |           v
+        |       AI Response
+        |
+        +------ Chat Repository
+                    |
+                    v
+                  MySQL
 ```
 
-The React frontend communicates with the Spring Boot backend through REST APIs. The backend sends user prompts to Ollama and receives AI-generated responses. Conversations are stored in MySQL and can be retrieved later.
+The React frontend communicates with the Spring Boot backend through REST APIs. The backend uses Spring AI to communicate with the locally running Ollama model and retrieve AI-generated responses. Chat messages and responses are stored in MySQL for later retrieval.
 
 ## API Endpoints
 
@@ -62,39 +68,55 @@ Base URL: `http://localhost:8080`
 | GET | `/api/health` | Check backend health |
 | POST | `/api/ai/chat` | Send a message to the AI assistant |
 | GET | `/api/ai/history` | Retrieve chat history |
-| DELETE | `/api/ai/history/{id}` | Delete an individual conversation |
 | DELETE | `/api/ai/history` | Clear all chat history |
+| GET | `/api/ai/conversations/{conversationId}` | Retrieve a conversation |
+| DELETE | `/api/ai/conversations/{conversationId}` | Delete an individual conversation |
 
 ## Prerequisites
 
 Install the following before running the application:
 
 - Java 25
-- Gradle (the project includes a Gradle wrapper)
 - Node.js and npm
 - MySQL
 - Ollama
+- Git
+
+The project includes a Gradle wrapper, so a separate Gradle installation is not required.
 
 ## Installation and Setup
 
-### 1. Clone the repository
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/PrajnaPaiP/AI-Employee-Assistant.git
+
 cd AI-Employee-Assistant
 ```
 
-### 2. Set up the database
+### 2. Set Up the Database
 
-Create a MySQL database for the application.
+Create the MySQL database:
 
 ```sql
-CREATE DATABASE your_database_name;
+CREATE DATABASE ai_employee_assistant;
 ```
 
-Configure your database URL, username, and password in the backend `application.properties` file.
+Configure the MySQL datasource in:
 
-### 3. Set up Ollama
+`src/main/resources/application.properties`
+
+Example configuration:
+
+```properties
+spring.datasource.url=jdbc:mysql://localhost:3306/ai_employee_assistant
+spring.datasource.username=YOUR_MYSQL_USERNAME
+spring.datasource.password=YOUR_MYSQL_PASSWORD
+```
+
+Replace the username and password placeholders with your local MySQL credentials. Do not commit actual credentials to GitHub.
+
+### 3. Set Up Ollama
 
 Install Ollama and download the model:
 
@@ -102,40 +124,42 @@ Install Ollama and download the model:
 ollama pull llama3.2:3b
 ```
 
-Start Ollama and ensure its local API is available at:
+Ensure Ollama is running and its local API is available at:
 
-```text
-http://localhost:11434
-```
+`http://localhost:11434`
 
-### 4. Configure the backend
+### 4. Configure AI Integration
 
-In `src/main/resources/application.properties`, configure the Ollama connection:
+In `src/main/resources/application.properties`, configure:
 
 ```properties
 spring.ai.ollama.base-url=http://localhost:11434
 spring.ai.ollama.chat.options.model=llama3.2:3b
 ```
 
-Also configure your MySQL datasource properties.
+### 5. Run the Backend
 
-### 5. Run the backend
+Open a terminal in the project root directory.
 
-Open a terminal in the backend project directory:
+On Windows:
+
+```cmd
+.\gradlew.bat bootRun
+```
+
+On Linux or macOS:
 
 ```bash
-.\gradlew.bat bootRun
+./gradlew bootRun
 ```
 
 The backend runs at:
 
-```text
-http://localhost:8080
-```
+`http://localhost:8080`
 
-### 6. Run the frontend
+### 6. Run the Frontend
 
-Open another terminal in the frontend directory:
+Open another terminal:
 
 ```bash
 cd frontend
@@ -145,34 +169,43 @@ npm run dev
 
 Open the local Vite URL displayed in the terminal, usually:
 
-```text
-http://localhost:5173
-```
+`http://localhost:5173`
 
 ## Error Handling
 
-The application handles:
+The application includes handling for:
 
 - Backend connection failures.
 - Invalid or empty messages.
 - AI service connection errors.
 - Database-related errors.
 
-The frontend displays appropriate error messages and can reconnect when the backend becomes available again.
+The frontend displays appropriate error messages when services are unavailable.
+
+## Screenshots
+
+### Main Dashboard
+![Main Dashboard](screenshots/main-dashboard.png)
+
+### Chat History
+![Chat History](screenshots/chat-history.png)
+
+### Collapsed Sidebar
+![Collapsed Sidebar](screenshots/collapsed-sidebar.png)
 
 ## Future Enhancements
 
+- User authentication and role-based access.
 - Employee-specific AI assistance.
-- Authentication and role-based access.
-- More advanced prompt management.
+- Improved conversational context management.
 - Additional AI-powered workplace features.
-- Deployment to a cloud platform.
+- Cloud deployment.
 
 ## Author
 
 **Prajna Pai**
 
-GitHub: [PrajnaPaiP](https://github.com/PrajnaPaiP)
+GitHub: https://github.com/PrajnaPaiP
 
 ---
 
