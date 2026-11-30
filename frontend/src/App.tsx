@@ -7,10 +7,16 @@ import {
   TextField,
   Typography,
   Divider,
+  Avatar,
+  Tooltip,
+  InputAdornment,
 } from "@mui/material";
 
 import AddIcon from "@mui/icons-material/Add";
 import SendIcon from "@mui/icons-material/Send";
+import SearchIcon from "@mui/icons-material/Search";
+import MoreHorizIcon from "@mui/icons-material/MoreHoriz";
+import MenuIcon from "@mui/icons-material/Menu";
 import SmartToyOutlinedIcon from "@mui/icons-material/SmartToyOutlined";
 import PersonOutlinedIcon from "@mui/icons-material/PersonOutlined";
 import DeleteOutlinedIcon from "@mui/icons-material/DeleteOutlined";
@@ -40,7 +46,7 @@ function App() {
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-
+const [sidebarOpen, setSidebarOpen] = useState(true);
   // Fetch all chat history
   const loadHistory = async () => {
     const response = await fetch(`${API_URL}/history`);
@@ -261,40 +267,82 @@ console.log("Sending conversation ID:", conversationId);
       {/* Sidebar */}
       <Box
         sx={{
-          width: 280,
-          flexShrink: 0,
-          bgcolor: "#202123",
-          color: "white",
-          p: 2,
-          display: "flex",
-          flexDirection: "column",
-        }}
+          transition: "width 0.25s ease, min-width 0.25s ease",
+overflow: "hidden",
+  width: sidebarOpen ? 280 : 72,
+  minWidth: sidebarOpen ? 280 : 72,
+  flexShrink: 0,
+  bgcolor: "#ffffff",
+  borderRight: "1px solid #e5e7eb",
+  p: sidebarOpen ? 2 : 1,
+  display: "flex",
+  flexDirection: "column",
+}}
       >
-        <Typography variant="h6" sx={{ mb: 2 }}>
-          AI Employee Assistant
-        </Typography>
+        <Box
+  sx={{
+    display: "flex",
+    alignItems: "center",
+    justifyContent: sidebarOpen ? "space-between" : "center",
+    mb: 2,
+  }}
+>
+  {sidebarOpen && (
+    <Typography variant="h6" sx={{ fontSize: 18 }}>
+      AI Employee Assistant
+    </Typography>
+  )}
 
-        <Button
+  <Tooltip title={sidebarOpen ? "Collapse sidebar" : "Expand sidebar"}>
+    <IconButton
+      onClick={() => setSidebarOpen(!sidebarOpen)}
+      sx={{ color: "#475569" }}
+    >
+      <MenuIcon />
+    </IconButton>
+  </Tooltip>
+</Box>
+{sidebarOpen ? (
+  <Button
           startIcon={<AddIcon />}
           variant="outlined"
           fullWidth
           onClick={handleNewChat}
           sx={{
-            color: "white",
-            borderColor: "gray",
+            color: "#2563eb",
+            borderColor: "#cbd5e1",
             justifyContent: "flex-start",
             mb: 2,
+            textTransform: "none",
+            "&:hover": {
+              bgcolor: "#eff6ff",
+              borderColor: "#2563eb",
+            },
           }}
         >
           New Chat
         </Button>
+      ):(
+  <Tooltip title="New Chat">
+    <IconButton
+      onClick={handleNewChat}
+      sx={{ color: "#2563eb", mb: 2 }}
+    >
+      <AddIcon />
+    </IconButton>
+  </Tooltip>
+)}
 
-        <Divider sx={{ bgcolor: "gray", mb: 2 }} />
+        {sidebarOpen && (
+  <>
+    <Divider sx={{ bgcolor: "gray", mb: 2 }} />
 
-        <Typography variant="subtitle2" sx={{ mb: 1 }}>
-          Chat History
-        </Typography>
-
+    <Typography variant="subtitle2" sx={{ mb: 1 }}>
+      Chat History
+    </Typography>
+  </>
+)}
+{sidebarOpen && (
         <Box sx={{ flex: 1, overflowY: "auto" }}>
           {conversations.map((conversation) => (
             <Box
@@ -305,9 +353,9 @@ console.log("Sending conversation ID:", conversationId);
                 mb: 1,
                 bgcolor:
                   selectedConversationId === conversation.id
-                    ? "#343541"
-                    : "transparent",
-                borderRadius: 1,
+                  ? "#eff6ff"
+                  : "transparent",
+                borderRadius: 2,
               }}
             >
               <Button
@@ -316,7 +364,7 @@ console.log("Sending conversation ID:", conversationId);
                   handleSelectConversation(conversation.id)
                 }
                 sx={{
-                  color: "white",
+                  color: "#334155",
                   textTransform: "none",
                   justifyContent: "flex-start",
                   overflow: "hidden",
@@ -348,7 +396,8 @@ console.log("Sending conversation ID:", conversationId);
             </Typography>
           )}
         </Box>
-
+      )}
+{sidebarOpen && (
         <Button
           startIcon={<DeleteOutlinedIcon />}
           color="error"
@@ -359,99 +408,188 @@ console.log("Sending conversation ID:", conversationId);
         >
           Clear All History
         </Button>
+      )}
+        <Divider sx={{ my: 2 }} />
+{sidebarOpen ? (
+        <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, p: 1 }}>
+          <Avatar sx={{ bgcolor: "#dbeafe", color: "#1d4ed8" }}>
+            U
+          </Avatar>
+
+          <Box>
+            <Typography
+              variant="body2"
+              sx={{ fontWeight: 600, color: "#1e293b" }}
+            >
+              User
+            </Typography>
+            <Typography variant="caption" color="#64748b">
+              Personal workspace
+            </Typography>
+          </Box>
+        </Box>
+        ) : (
+          <Tooltip title="User profile">
+    <Avatar sx={{ bgcolor: "#dbeafe", color: "#1d4ed8", mx: "auto" }}>
+      U
+    </Avatar>
+  </Tooltip>
+)}
       </Box>
 
+  
       {/* Main Chat Area */}
       <Box
         sx={{
           flex: 1,
           display: "flex",
           flexDirection: "column",
-          bgcolor: "#f7f7f8",
+          bgcolor: "#f8fafc",
           p: 3,
           minWidth: 0,
         }}
       >
-        <Typography variant="h5" sx={{ mb: 2 }}>
-          AI Employee Assistant
-        </Typography>
+        <Box
+        sx={{
+          bgcolor: "#ffffff",
+          px: 3,
+          py: 2,
+          borderBottom: "1px solid #e5e7eb",
+        }}
+>
+<Typography
+  variant="h6"
+  sx={{ fontWeight: 600, color: "#1e293b" }}
+>
+  AI Employee Assistant
+</Typography>
 
-        <Divider sx={{ mb: 2 }} />
+  <Typography variant="caption" sx={{ color: "#64748b" }} >
+    Your intelligent workplace assistant
+  </Typography>
+</Box>
 
         {/* Messages */}
         <Box sx={{ flex: 1, overflowY: "auto", p: 1 }}>
           {messages.length === 0 && !loading ? (
-            <Box sx={{ textAlign: "center", mt: 15 }}>
-              <SmartToyOutlinedIcon
-                sx={{ fontSize: 55, color: "#1976d2" }}
-              />
+            <Box
+    sx={{
+      display: "flex",
+      flexDirection: "column",
+      alignItems: "center",
+      justifyContent: "center",
+      textAlign: "center",
+      mt: 15,
+      gap: 2,
+    }}
+  >
+    <Avatar
+      sx={{
+        width: 64,
+        height: 64,
+        bgcolor: "#dbeafe",
+        color: "#2563eb",
+      }}
+    >
+      <SmartToyOutlinedIcon fontSize="large" />
+    </Avatar>
 
-              <Typography variant="h4">
-                How can I help you today?
+              <Typography
+                variant="h4"
+                sx={{
+                  fontWeight: 600,
+                  color: "#1e293b",
+                }}
+              >
+              How can I help you today?
               </Typography>
 
-              <Typography sx={{ mt: 1, color: "gray" }}>
-                Ask me about employee tasks, project updates,
-                summaries, and professional emails.
-              </Typography>
+              <Typography
+      sx={{
+        color: "#64748b",
+        maxWidth: 450,
+        lineHeight: 1.7,
+      }}
+    >
+      Ask me about employee tasks, project updates,
+      summaries, and professional emails.
+    </Typography>
             </Box>
           ) : (
-            messages.map((item) => (
-              <Box key={item.id} sx={{ mb: 3 }}>
-                {/* User message */}
-                <Box
-                  sx={{
-                    display: "flex",
-                    justifyContent: "flex-end",
-                    mb: 1,
-                  }}
-                >
-                  <Box
-                    sx={{
-                      display: "flex",
-                      alignItems: "flex-start",
-                      gap: 1,
-                      maxWidth: "75%",
-                      bgcolor: "#dbeafe",
-                      p: 2,
-                      borderRadius: 2,
-                    }}
-                  >
-                    <Typography sx={{ whiteSpace: "pre-wrap" }}>
-                      {item.userMessage}
-                    </Typography>
-                    <PersonOutlinedIcon color="action" />
-                  </Box>
-                </Box>
+           messages.map((item) => (
+  <Box key={item.id} sx={{ mb: 3 }}>
+    {/* User message */}
+    <Box
+      sx={{
+        display: "flex",
+        justifyContent: "flex-end",
+        mb: 2,
+      }}
+    >
+      <Box
+        sx={{
+          display: "flex",
+          alignItems: "flex-start",
+          gap: 1.5,
+          maxWidth: "75%",
+          bgcolor: "#eff6ff",
+          color: "#1e293b",
+          p: 2,
+          borderRadius: "16px 16px 4px 16px",
+          border: "1px solid #dbeafe",
+        }}
+      >
+        <Typography
+          sx={{
+            whiteSpace: "pre-wrap",
+            lineHeight: 1.7,
+            fontSize: "0.95rem",
+          }}
+        >
+          {item.userMessage}
+        </Typography>
 
-                {/* Assistant response */}
-                <Box
-                  sx={{
-                    display: "flex",
-                    justifyContent: "flex-start",
-                  }}
-                >
-                  <Box
-                    sx={{
-                      display: "flex",
-                      alignItems: "flex-start",
-                      gap: 1,
-                      maxWidth: "75%",
-                      bgcolor: "white",
-                      p: 2,
-                      borderRadius: 2,
-                      boxShadow: 1,
-                    }}
-                  >
-                    <SmartToyOutlinedIcon color="primary" />
+        <PersonOutlinedIcon sx={{ color: "#2563eb", mt: 0.3 }} />
+      </Box>
+    </Box>
 
-                    <Typography sx={{ whiteSpace: "pre-wrap" }}>
-                      {item.assistantResponse}
-                    </Typography>
-                  </Box>
-                </Box>
-              </Box>
-            ))
+    {/* Assistant response */}
+    <Box
+      sx={{
+        display: "flex",
+        justifyContent: "flex-start",
+      }}
+    >
+      <Box
+        sx={{
+          display: "flex",
+          alignItems: "flex-start",
+          gap: 1.5,
+          maxWidth: "75%",
+          bgcolor: "#ffffff",
+          color: "#334155",
+          p: 2,
+          borderRadius: "16px 16px 16px 4px",
+          border: "1px solid #e2e8f0",
+        }}
+      >
+        <SmartToyOutlinedIcon
+          sx={{ color: "#2563eb", mt: 0.3 }}
+        />
+
+        <Typography
+          sx={{
+            whiteSpace: "pre-wrap",
+            lineHeight: 1.7,
+            fontSize: "0.95rem",
+          }}
+        >
+          {item.assistantResponse}
+        </Typography>
+      </Box>
+    </Box>
+  </Box>
+))
           )}
 
           {loading && (
@@ -477,28 +615,58 @@ console.log("Sending conversation ID:", conversationId);
           }}
         >
           <TextField
-            fullWidth
-            multiline
-            maxRows={4}
-            value={message}
-            onChange={(e) => {
-              setMessage(e.target.value);
-              setError("");
-            }}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey) {
-                e.preventDefault();
-                void handleSend();
-              }
-            }}
-            placeholder="Type your message..."
-            disabled={loading}
-          />
+  fullWidth
+  multiline
+  maxRows={4}
+  value={message}
+  onChange={(e) => {
+    setMessage(e.target.value);
+    setError("");
+  }}
+  onKeyDown={(e) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      void handleSend();
+    }
+  }}
+  placeholder="Type your message..."
+  disabled={loading}
+  sx={{
+    flex: 1,
+    "& .MuiOutlinedInput-root": {
+      bgcolor: "#ffffff",
+      borderRadius: 3,
+      "& fieldset": {
+        borderColor: "#e2e8f0",
+      },
+      "&:hover fieldset": {
+        borderColor: "#94a3b8",
+      },
+      "&.Mui-focused fieldset": {
+        borderColor: "#2563eb",
+      },
+    },
+  }}
+/>
 
           <IconButton
             color="primary"
             onClick={handleSend}
             disabled={loading || !message.trim()}
+            sx={{
+  bgcolor: "#2563eb",
+  color: "#ffffff",
+  borderRadius: 3,
+  width: 48,
+  height: 48,
+  "&:hover": {
+    bgcolor: "#1d4ed8",
+  },
+  "&.Mui-disabled": {
+    bgcolor: "#cbd5e1",
+    color: "#ffffff",
+  },
+}}
           >
             <SendIcon />
           </IconButton>
