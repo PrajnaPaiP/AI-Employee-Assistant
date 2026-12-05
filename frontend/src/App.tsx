@@ -9,13 +9,10 @@ import {
   Divider,
   Avatar,
   Tooltip,
-  InputAdornment,
 } from "@mui/material";
 
 import AddIcon from "@mui/icons-material/Add";
 import SendIcon from "@mui/icons-material/Send";
-import SearchIcon from "@mui/icons-material/Search";
-import MoreHorizIcon from "@mui/icons-material/MoreHoriz";
 import MenuIcon from "@mui/icons-material/Menu";
 import SmartToyOutlinedIcon from "@mui/icons-material/SmartToyOutlined";
 import PersonOutlinedIcon from "@mui/icons-material/PersonOutlined";
@@ -35,7 +32,7 @@ interface Conversation {
   records: ChatRecord[];
 }
 
-const API_URL = "http://localhost:8080/api/ai";
+const API_URL = `${import.meta.env.VITE_API_URL || "http://localhost:8080"}/api/ai`;
 
 function App() {
   const [message, setMessage] = useState("");
