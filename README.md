@@ -17,6 +17,8 @@ An AI-powered employee assistant built using React, TypeScript, Spring Boot, MyS
 - Backend connection error handling.
 - Responsive chat interface with a collapsible sidebar.
 - Light-themed user interface with a profile section.
+- Dockerized frontend and backend.
+- Multi-container application management using Docker Compose.
 
 ## Technology Stack
 
@@ -30,34 +32,38 @@ An AI-powered employee assistant built using React, TypeScript, Spring Boot, MyS
 | ORM | Spring Data JPA, Hibernate |
 | Build Tool | Gradle |
 | API Communication | REST APIs |
+| Containerization | Docker, Docker Compose |
+| Frontend Web Server | Nginx |
 
 ## Application Architecture
 
 ```text
-React Frontend (Vite)
-        |
-        | REST API Requests
-        v
-Spring Boot Backend
-        |
-        +------ Chat Service
-        |           |
-        |           v
-        |       Spring AI
-        |           |
-        |           v
-        |       Ollama LLM
-        |           |
-        |           v
-        |       AI Response
-        |
-        +------ Chat Repository
-                    |
-                    v
-                  MySQL
+React Frontend (Docker + Nginx)
+          |
+          | REST API Requests
+          v
+Spring Boot Backend (Docker)
+          |
+          +------ Chat Service
+          |           |
+          |           v
+          |       Spring AI
+          |           |
+          |           v
+          |       Ollama (Host)
+          |           |
+          |           v
+          |       AI Response
+          |
+          +------ Chat Repository
+                      |
+                      v
+                 MySQL (Host)
 ```
 
 The React frontend communicates with the Spring Boot backend through REST APIs. The backend uses Spring AI to communicate with the locally running Ollama model and retrieve AI-generated responses. Chat messages and responses are stored in MySQL for later retrieval.
+
+Docker Compose manages the frontend and backend containers. MySQL and Ollama run separately on the host machine.
 
 ## API Endpoints
 
@@ -80,6 +86,7 @@ Install the following before running the application:
 - Node.js and npm
 - MySQL
 - Ollama
+- Docker Desktop
 - Git
 
 The project includes a Gradle wrapper, so a separate Gradle installation is not required.
@@ -128,23 +135,97 @@ Ensure Ollama is running and its local API is available at:
 
 `http://localhost:11434`
 
-### 4. Configure AI Integration
+## Running with Docker Compose (Recommended)
 
-In `src/main/resources/application.properties`, configure:
+Docker Compose builds and runs the frontend and backend together.
 
-```properties
-spring.ai.ollama.base-url=http://localhost:11434
-spring.ai.ollama.chat.options.model=llama3.2:3b
+### 1. Start MySQL and Ollama
+
+Before starting the containers:
+
+- Start MySQL through XAMPP or your MySQL installation.
+- Ensure the `ai_employee_assistant` database exists.
+- Start Ollama.
+- Ensure the `llama3.2:3b` model is available.
+
+### 2. Build and Start the Application
+
+From the project root directory, run:
+
+```bash
+docker compose up -d --build
 ```
 
-### 5. Run the Backend
+This command builds the frontend and backend Docker images and starts both containers in the background.
+
+### 3. Verify Running Containers
+
+```bash
+docker compose ps
+```
+
+### 4. Access the Application
+
+| Component | URL |
+|---|---|
+| Frontend | http://localhost:3000 |
+| Backend | http://localhost:8080 |
+| Ollama API | http://localhost:11434 |
+
+### 5. View Application Logs
+
+View logs for all services:
+
+```bash
+docker compose logs -f
+```
+
+View backend logs:
+
+```bash
+docker compose logs backend
+```
+
+View frontend logs:
+
+```bash
+docker compose logs frontend
+```
+
+### 6. Stop the Application
+
+```bash
+docker compose down
+```
+
+This stops and removes the application containers and Compose network. It does not delete your MySQL database or Ollama model.
+
+### Docker Configuration
+
+The project includes:
+
+- `Dockerfile` — builds the Spring Boot backend image.
+- `frontend/Dockerfile` — builds the React frontend and serves it using Nginx.
+- `.dockerignore` — excludes unnecessary files from the backend build context.
+- `frontend/.dockerignore` — excludes unnecessary frontend files.
+- `docker-compose.yml` — manages both application services.
+
+**Note:** The current Docker Compose configuration connects to MySQL and Ollama running on the host machine using `host.docker.internal`. They are not Docker containers in this setup.
+
+If your local MySQL credentials differ from the values in `docker-compose.yml`, update the corresponding environment variables before starting the application.
+
+## Running Without Docker
+
+You can also run the frontend and backend independently.
+
+### 1. Run the Backend
 
 Open a terminal in the project root directory.
 
 On Windows:
 
 ```cmd
-.\gradlew.bat bootRun
+gradlew.bat bootRun
 ```
 
 On Linux or macOS:
@@ -157,7 +238,7 @@ The backend runs at:
 
 `http://localhost:8080`
 
-### 6. Run the Frontend
+### 2. Run the Frontend
 
 Open another terminal:
 
@@ -185,12 +266,15 @@ The frontend displays appropriate error messages when services are unavailable.
 ## Screenshots
 
 ### Main Dashboard
+
 ![Main Dashboard](screenshots/main-dashboard.png)
 
 ### Chat History
+
 ![Chat History](screenshots/chat-history.png)
 
 ### Collapsed Sidebar
+
 ![Collapsed Sidebar](screenshots/collapsed-sidebar.png)
 
 ## Future Enhancements
@@ -209,4 +293,4 @@ GitHub: https://github.com/PrajnaPaiP
 
 ---
 
-*This project was developed as a full-stack AI integration project to explore Spring Boot, React, REST APIs, database persistence, and Large Language Model integration using Ollama.*
+This project was developed as a full-stack AI integration project to explore Spring Boot, React, REST APIs, database persistence, Docker containerization, and Large Language Model integration using Ollama.
